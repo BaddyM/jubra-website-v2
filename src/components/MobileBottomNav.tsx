@@ -2,13 +2,14 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Home, ShoppingBag, ShoppingCart, BookOpen, Phone } from "lucide-react";
 import { useCart } from "@/hooks/use-cart";
 
-const items = [
+type NavItem = { to: "/" | "/shop" | "/cart" | "/blog" | "/contact"; label: string; icon: typeof Home; exact: boolean; isCart?: boolean };
+const items: NavItem[] = [
   { to: "/", label: "Home", icon: Home, exact: true },
   { to: "/shop", label: "Shop", icon: ShoppingBag, exact: false },
   { to: "/cart", label: "Cart", icon: ShoppingCart, exact: false, isCart: true },
   { to: "/blog", label: "Blog", icon: BookOpen, exact: false },
   { to: "/contact", label: "Contact", icon: Phone, exact: false },
-] as const;
+];
 
 export function MobileBottomNav() {
   const { count } = useCart();
