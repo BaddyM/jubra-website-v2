@@ -48,7 +48,7 @@ function PostPage() {
         <img src={post.cover} alt={post.title} className="w-full h-auto aspect-[16/9] object-cover" />
       </div>
       <div className="mt-10 space-y-5 text-foreground/85 leading-relaxed text-lg">
-        {post.body.map((para, i) => <p key={i}>{para}</p>)}
+        {post.body.map((para: string, i: number) => <p key={i}>{para}</p>)}
       </div>
       <div className="mt-12 glass rounded-2xl p-6 text-center">
         <h3 className="font-display text-xl font-bold text-secondary">Ready to put this into practice?</h3>
