@@ -6,10 +6,15 @@
 // You can pass additional config via defineConfig({ vite: { ... } }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-// Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
-// @cloudflare/vite-plugin builds from this — wrangler.jsonc main alone is insufficient.
+// SPA build: TanStack Start prerenders a single HTML shell and the app runs
+// fully client-side. Cloudflare Worker output is disabled so nginx can serve
+// the static dist/ directly.
 export default defineConfig({
+  cloudflare: false,
   tanstackStart: {
-    server: { entry: "server" },
+    spa: {
+      enabled: true,
+      prerender: { outputPath: "/index" },
+    },
   },
 });
