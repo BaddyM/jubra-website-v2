@@ -4,18 +4,23 @@ import { ShoppingCart, Menu, X } from "lucide-react";
 import logo from "@/assets/logo.png";
 import { useCart } from "@/hooks/use-cart";
 import { siteConfig } from "@/lib/site-config";
+import { useGetSiteSettingsQuery } from "@/api/apiSlice";
 
 const links = [
   { to: "/", label: "Home" },
   { to: "/shop", label: "Shop" },
   { to: "/about", label: "About" },
   { to: "/blog", label: "Blog" },
+  { to: "/how-it-works", label: "How it works" },
   { to: "/faq", label: "FAQ" },
   { to: "/contact", label: "Contact" },
 ] as const;
 
 export function Navbar() {
   const { count } = useCart();
+  const { data: settings } = useGetSiteSettingsQuery();
+  const brandName = settings?.siteName || siteConfig.name;
+  const brandShort = settings?.shortName || siteConfig.shortName;
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const { location } = useRouterState();
@@ -42,10 +47,10 @@ export function Navbar() {
           }`}
         >
           <Link to="/" className="flex items-center gap-2 group">
-            <img src={logo} alt={siteConfig.name} className="h-9 w-9 transition-transform group-hover:rotate-6" />
+            <img src={logo} alt={brandName} className="h-9 w-9 transition-transform group-hover:rotate-6" />
             <div className="leading-tight">
-              <div className="font-display font-bold text-base">{siteConfig.shortName}</div>
-              <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Education Consults</div>
+              <div className="font-display font-bold text-base">{brandShort}</div>
+              <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Educational Consults</div>
             </div>
           </Link>
 
@@ -84,11 +89,14 @@ export function Navbar() {
 
 export function MobileTopBar() {
   const { count } = useCart();
+  const { data: settings } = useGetSiteSettingsQuery();
+  const brandName = settings?.siteName || siteConfig.name;
+  const brandShort = settings?.shortName || siteConfig.shortName;
   return (
     <header className="md:hidden fixed top-0 inset-x-0 z-40 glass-strong px-4 py-3 flex items-center justify-between">
       <Link to="/" className="flex items-center gap-2">
-        <img src={logo} alt={siteConfig.name} className="h-8 w-8" />
-        <span className="font-display font-bold">{siteConfig.shortName}</span>
+        <img src={logo} alt={brandName} className="h-8 w-8" />
+        <span className="font-display font-bold">{brandShort}</span>
       </Link>
       <Link to="/cart" className="relative p-2 rounded-lg bg-primary/10">
         <ShoppingCart className="h-5 w-5 text-primary" />

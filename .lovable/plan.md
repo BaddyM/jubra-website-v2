@@ -1,4 +1,4 @@
-# Jubra Education Consults — Website Plan
+# Jubra Educational Consults — Website Plan
 
 A modern, animated marketing + shop site in red, navy blue, and white. Static catalog and blog. Cart with WhatsApp checkout. No accounts, no backend.
 

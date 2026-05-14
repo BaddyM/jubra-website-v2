@@ -2,15 +2,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Mail, MapPin, Phone, MessageCircle, Send } from "lucide-react";
 import { useState } from "react";
 import { siteConfig } from "@/lib/site-config";
+import { useGetSiteSettingsQuery, useSubmitInquiryMutation } from "@/api/apiSlice";
 import { Reveal } from "@/components/Reveal";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — Jubra Education Consults" },
-      { name: "description", content: "Get in touch with Jubra Education Consults. WhatsApp, phone, email and visit us in Kampala." },
-      { property: "og:title", content: "Contact Jubra Education Consults" },
+      { title: "Contact — Jubra Educational Consults" },
+      { name: "description", content: "Get in touch with Jubra Educational Consults. WhatsApp, phone, email and visit us in Kampala." },
+      { property: "og:title", content: "Contact Jubra Educational Consults" },
       { property: "og:description", content: "We're here to help you find the right materials for your child." },
     ],
   }),
@@ -19,13 +20,28 @@ export const Route = createFileRoute("/contact")({
 
 function ContactPage() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const { data: settings } = useGetSiteSettingsQuery();
+  const [submitInquiry, { isLoading: submitting }] = useSubmitInquiryMutation();
 
-  const submit = (e: React.FormEvent) => {
+  const whatsappNumber = settings?.whatsappNumber || siteConfig.whatsappNumber;
+  const phoneDisplay = settings?.phoneDisplay || siteConfig.phoneDisplay;
+  const email = settings?.email || siteConfig.email;
+  const address = settings?.address || siteConfig.address;
+
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const subject = encodeURIComponent(`Message from ${form.name}`);
-    const body = encodeURIComponent(`${form.message}\n\nFrom: ${form.name} (${form.email})`);
-    window.location.href = `mailto:${siteConfig.email}?subject=${subject}&body=${body}`;
-    toast.success("Opening your email client...");
+    try {
+      await submitInquiry({
+        type: "CONTACT",
+        name: form.name,
+        email: form.email,
+        message: form.message,
+      }).unwrap();
+      toast.success("Message sent — we'll be in touch shortly");
+      setForm({ name: "", email: "", message: "" });
+    } catch {
+      toast.error("We couldn't send that — please try again");
+    }
   };
 
   return (
@@ -39,32 +55,32 @@ function ContactPage() {
       <div className="mt-12 grid lg:grid-cols-[1fr_1.2fr] gap-8 items-start">
         <Reveal>
           <div className="space-y-4">
-            <a href={`https://wa.me/${siteConfig.whatsappNumber}`} target="_blank" rel="noreferrer" className="glass rounded-2xl p-5 flex items-center gap-4 hover-lift block">
+            <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer" className="glass rounded-2xl p-5 flex items-center gap-4 hover-lift block">
               <div className="h-12 w-12 rounded-xl gradient-brand text-primary-foreground flex items-center justify-center"><MessageCircle className="h-5 w-5" /></div>
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-primary">WhatsApp (fastest)</div>
                 <div className="font-semibold text-secondary">Chat with us</div>
               </div>
             </a>
-            <a href={`tel:${siteConfig.phoneDisplay}`} className="glass rounded-2xl p-5 flex items-center gap-4 hover-lift block">
+            <a href={`tel:${phoneDisplay}`} className="glass rounded-2xl p-5 flex items-center gap-4 hover-lift block">
               <div className="h-12 w-12 rounded-xl bg-secondary text-secondary-foreground flex items-center justify-center"><Phone className="h-5 w-5" /></div>
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-primary">Phone</div>
-                <div className="font-semibold text-secondary">{siteConfig.phoneDisplay}</div>
+                <div className="font-semibold text-secondary">{phoneDisplay}</div>
               </div>
             </a>
-            <a href={`mailto:${siteConfig.email}`} className="glass rounded-2xl p-5 flex items-center gap-4 hover-lift block">
+            <a href={`mailto:${email}`} className="glass rounded-2xl p-5 flex items-center gap-4 hover-lift block">
               <div className="h-12 w-12 rounded-xl bg-accent text-accent-foreground flex items-center justify-center"><Mail className="h-5 w-5" /></div>
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-primary">Email</div>
-                <div className="font-semibold text-secondary">{siteConfig.email}</div>
+                <div className="font-semibold text-secondary">{email}</div>
               </div>
             </a>
             <div className="glass rounded-2xl p-5 flex items-center gap-4">
               <div className="h-12 w-12 rounded-xl bg-primary/15 text-primary flex items-center justify-center"><MapPin className="h-5 w-5" /></div>
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-primary">Visit us</div>
-                <div className="font-semibold text-secondary">{siteConfig.address}</div>
+                <div className="font-semibold text-secondary">{address}</div>
               </div>
             </div>
           </div>
@@ -87,8 +103,8 @@ function ContactPage() {
               <label className="text-sm font-medium text-foreground/80">Message</label>
               <textarea required rows={6} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} className="mt-1 w-full bg-background border border-input rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 resize-none" />
             </div>
-            <button type="submit" className="inline-flex items-center gap-2 gradient-brand text-primary-foreground font-semibold px-6 py-3 rounded-xl hover:opacity-90 shadow-lg">
-              <Send className="h-4 w-4" /> Send message
+            <button type="submit" disabled={submitting} className="inline-flex items-center gap-2 gradient-brand text-primary-foreground font-semibold px-6 py-3 rounded-xl hover:opacity-90 shadow-lg disabled:opacity-60">
+              <Send className="h-4 w-4" /> {submitting ? "Sending..." : "Send message"}
             </button>
           </form>
         </Reveal>

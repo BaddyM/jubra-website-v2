@@ -1,9 +1,9 @@
 export const siteConfig = {
-  name: "Jubra Education Consults",
+  name: "Jubra Educational Consults",
   shortName: "Jubra",
   tagline: "Quality learning materials from Baby Class to Primary Seven",
   description:
-    "Jubra Education Consults supplies workbooks, exams and holiday packages for learners from Baby Class to Primary Seven across Uganda.",
+    "Jubra Educational Consults supplies workbooks, exams and holiday packages for learners from Baby Class to Primary Seven across Uganda.",
   whatsappNumber: "256700000000", // International format, no '+', edit me
   phoneDisplay: "+256 700 000 000",
   email: "info@jubraeducation.com",

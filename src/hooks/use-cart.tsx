@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { products, type Product } from "@/data/products";
+import { useGetProductsQuery, type WebsiteProduct } from "@/api/apiSlice";
 
 export interface CartItem {
   productId: string;
@@ -21,7 +21,7 @@ interface CartContextValue {
   clear: () => void;
   count: number;
   total: number;
-  detailed: Array<{ product: Product; quantity: number; lineTotal: number }>;
+  detailed: Array<{ product: WebsiteProduct; quantity: number; lineTotal: number }>;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -30,6 +30,7 @@ const STORAGE_KEY = "jubra-cart-v1";
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
+  const { data: products } = useGetProductsQuery({ limit: 500 });
 
   useEffect(() => {
     try {
@@ -45,9 +46,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [items, hydrated]);
 
   const value = useMemo<CartContextValue>(() => {
+    const list = products?.data || [];
     const detailed = items
       .map((i) => {
-        const product = products.find((p) => p.id === i.productId);
+        const product = list.find((p) => p.id === i.productId || p.slug === i.productId);
         if (!product) return null;
         return { product, quantity: i.quantity, lineTotal: product.price * i.quantity };
       })
@@ -77,7 +79,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         ),
       clear: () => setItems([]),
     };
-  }, [items]);
+  }, [items, products]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

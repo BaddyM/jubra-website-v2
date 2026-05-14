@@ -1,22 +1,31 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Heart, Target, Users, Award } from "lucide-react";
+import * as LucideIcons from "lucide-react";
 import heroImg from "@/assets/hero.jpg";
+import { useGetCompanyValuesQuery, useGetCompanyStatsQuery } from "@/api/apiSlice";
 import { SectionHeading } from "@/components/SectionHeading";
 import { Reveal } from "@/components/Reveal";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About — Jubra Education Consults" },
-      { name: "description", content: "Learn about Jubra Education Consults — our mission to make quality learning materials accessible to every Ugandan child." },
-      { property: "og:title", content: "About Jubra Education Consults" },
+      { title: "About — Jubra Educational Consults" },
+      { name: "description", content: "Learn about Jubra Educational Consults — our mission to make quality learning materials accessible to every Ugandan child." },
+      { property: "og:title", content: "About Jubra Educational Consults" },
       { property: "og:description", content: "Curriculum-aligned learning materials for Baby Class to P7." },
     ],
   }),
   component: AboutPage,
 });
 
+function resolveIcon(name: string) {
+  const iconLib = LucideIcons as unknown as Record<string, LucideIcons.LucideIcon>;
+  return iconLib[name] || LucideIcons.Sparkles;
+}
+
 function AboutPage() {
+  const { data: values } = useGetCompanyValuesQuery();
+  const { data: stats } = useGetCompanyStatsQuery();
+
   return (
     <>
       <section className="relative overflow-hidden">
@@ -28,7 +37,7 @@ function AboutPage() {
               Helping every Ugandan child love learning
             </h1>
             <p className="mt-5 text-white/85 max-w-2xl text-lg">
-              Jubra Education Consults was founded by educators who believe great learning materials are a right, not a luxury.
+              Jubra Educational Consults was founded by educators who believe great learning materials are a right, not a luxury.
             </p>
           </Reveal>
         </div>
@@ -52,35 +61,29 @@ function AboutPage() {
       <section className="container mx-auto px-6 py-12">
         <SectionHeading eyebrow="What drives us" title="Our values" align="center" />
         <div className="mt-12 grid md:grid-cols-4 gap-6">
-          {[
-            { icon: Target, title: "Curriculum-first", desc: "Every resource maps directly to the Ugandan thematic & primary curriculum." },
-            { icon: Heart, title: "Child-centred", desc: "We design for joy, confidence and gradual mastery — not rote." },
-            { icon: Users, title: "Teacher-built", desc: "Created and reviewed by classroom teachers with years of experience." },
-            { icon: Award, title: "Quality first", desc: "Premium printing, durable bindings, and content we'd give our own kids." },
-          ].map((v, i) => (
-            <Reveal key={v.title} delay={i * 80}>
-              <div className="glass rounded-2xl p-6 h-full hover-lift">
-                <div className="h-12 w-12 rounded-xl gradient-brand text-primary-foreground flex items-center justify-center">
-                  <v.icon className="h-6 w-6" />
+          {(values || []).map((v, i) => {
+            const Icon = resolveIcon(v.icon);
+            return (
+              <Reveal key={v.id} delay={i * 80}>
+                <div className="glass rounded-2xl p-6 h-full hover-lift">
+                  <div className="h-12 w-12 rounded-xl gradient-brand text-primary-foreground flex items-center justify-center">
+                    <Icon className="h-6 w-6" />
+                  </div>
+                  <h3 className="mt-4 font-display font-bold text-lg text-secondary">{v.title}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">{v.description}</p>
                 </div>
-                <h3 className="mt-4 font-display font-bold text-lg text-secondary">{v.title}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{v.desc}</p>
-              </div>
-            </Reveal>
-          ))}
+              </Reveal>
+            );
+          })}
         </div>
       </section>
 
       <section className="container mx-auto px-6 py-20">
         <div className="glass rounded-3xl p-10 md:p-14 grid md:grid-cols-3 gap-8 text-center">
-          {[
-            { stat: "10+", label: "Class levels covered" },
-            { stat: "500+", label: "Orders delivered" },
-            { stat: "20+", label: "Subjects & topics" },
-          ].map((s, i) => (
-            <Reveal key={s.label} delay={i * 100}>
+          {(stats || []).map((s, i) => (
+            <Reveal key={s.id} delay={i * 100}>
               <div>
-                <div className="font-display text-5xl md:text-6xl font-extrabold text-gradient">{s.stat}</div>
+                <div className="font-display text-5xl md:text-6xl font-extrabold text-gradient">{s.value}</div>
                 <div className="mt-2 text-muted-foreground font-medium">{s.label}</div>
               </div>
             </Reveal>

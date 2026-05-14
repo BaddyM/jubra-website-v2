@@ -1,10 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, GraduationCap, Sparkles, ShieldCheck, Truck, Star } from "lucide-react";
+import * as LucideIcons from "lucide-react";
 import heroImg from "@/assets/hero.jpg";
 import workbookImg from "@/assets/workbooks.jpg";
 import examImg from "@/assets/exams.jpg";
 import holidayImg from "@/assets/holiday.jpg";
-import { products } from "@/data/products";
+import {
+  useGetProductsQuery,
+  useGetTestimonialsQuery,
+  useGetSiteSettingsQuery,
+  useGetOtherServicesQuery,
+  useGetFeaturedPicksQuery,
+} from "@/api/apiSlice";
 import { ProductCard } from "@/components/ProductCard";
 import { SectionHeading } from "@/components/SectionHeading";
 import { Reveal } from "@/components/Reveal";
@@ -12,9 +19,9 @@ import { Reveal } from "@/components/Reveal";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Jubra Education Consults — Workbooks, Exams & Holiday Packages" },
+      { title: "Jubra Educational Consults — Workbooks, Exams & Holiday Packages" },
       { name: "description", content: "Curriculum-aligned workbooks, exams and holiday packages for Baby Class to Primary Seven. Order online with WhatsApp checkout." },
-      { property: "og:title", content: "Jubra Education Consults" },
+      { property: "og:title", content: "Jubra Educational Consults" },
       { property: "og:description", content: "Quality learning materials for Ugandan learners from Baby Class to P7." },
     ],
   }),
@@ -27,8 +34,21 @@ const categories = [
   { type: "Holiday Package", title: "Holiday Packages", desc: "Stay sharp through the break.", img: holidayImg },
 ] as const;
 
+function resolveLucideIcon(name: string) {
+  const lib = LucideIcons as unknown as Record<string, LucideIcons.LucideIcon>;
+  return lib[name] || LucideIcons.Sparkles;
+}
+
 function HomePage() {
-  const featured = products.filter((p) => p.featured).slice(0, 8);
+  const { data: picks, isLoading: picksLoading } = useGetFeaturedPicksQuery();
+  const { data: products, isLoading: productsLoading } = useGetProductsQuery({ featured: true, limit: 12 });
+  const { data: testimonials } = useGetTestimonialsQuery();
+  const { data: settings } = useGetSiteSettingsQuery();
+  const { data: services, isLoading: servicesLoading } = useGetOtherServicesQuery();
+  // Prefer curated picks managed in the dashboard; fall back to product-level `featured` flag.
+  const featured = ((picks && picks.length > 0) ? picks : (products?.data || [])).slice(0, 8);
+  const featuredLoading = picksLoading || (picks?.length === 0 && productsLoading);
+  const featuredPackSlug = featured.find((p) => p.category === "holiday_packages")?.slug || "p7-holiday";
 
   return (
     <>
@@ -46,10 +66,12 @@ function HomePage() {
               <Sparkles className="h-3.5 w-3.5" /> Trusted by hundreds of parents
             </span>
             <h1 className="mt-5 font-display text-4xl md:text-6xl font-extrabold leading-[1.05]">
-              Learning materials that <span className="text-primary-glow">grow with your child</span>
+              {settings?.heroHeadline || (
+                <>Learning materials that <span className="text-primary-glow">grow with your child</span></>
+              )}
             </h1>
             <p className="mt-5 text-lg text-white/85 max-w-xl">
-              Workbooks, exams and holiday packages from Baby Class to Primary Seven — aligned to the Ugandan curriculum and delivered to your door.
+              {settings?.heroSubheadline || settings?.tagline || "Workbooks, exams and holiday packages from Baby Class to Primary Seven — aligned to the Ugandan curriculum and delivered to your door."}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/shop" className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-xl hover:opacity-90 transition-opacity shadow-lg">
@@ -71,7 +93,7 @@ function HomePage() {
                 <div className="text-xs font-bold uppercase tracking-widest text-primary">Featured pack</div>
                 <h3 className="mt-2 font-display text-2xl font-bold text-secondary">P7 Holiday Intensive</h3>
                 <p className="mt-2 text-sm text-muted-foreground">Daily timetable, exercises and a parent guide for PLE preparation.</p>
-                <Link to="/shop/$productId" params={{ productId: "p7-holiday" }} className="mt-4 inline-flex items-center gap-2 text-primary font-semibold text-sm">
+                <Link to="/shop/$productId" params={{ productId: featuredPackSlug }} className="mt-4 inline-flex items-center gap-2 text-primary font-semibold text-sm">
                   View pack <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
@@ -155,6 +177,44 @@ function HomePage() {
         </div>
       </section>
 
+      {/* Other services */}
+      {(servicesLoading || (services && services.length > 0)) && (
+        <section className="container mx-auto px-6 py-20">
+          <SectionHeading
+            eyebrow="More from Jubra"
+            title="We do more than just materials"
+            description="Beyond curriculum-aligned workbooks, we support schools and families with everyday essentials."
+            align="center"
+          />
+          <div className="mt-12 grid md:grid-cols-3 gap-6">
+            {servicesLoading
+              ? Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className="glass rounded-2xl p-8 h-48 animate-pulse" />
+                ))
+              : (services || []).map((s, i) => {
+                  const Icon = resolveLucideIcon(s.icon);
+                  return (
+                    <Reveal key={s.id} delay={i * 100}>
+                      <div className="glass rounded-2xl p-8 h-full hover-lift flex flex-col">
+                        <div className="h-14 w-14 rounded-2xl gradient-brand text-primary-foreground flex items-center justify-center">
+                          <Icon className="h-7 w-7" />
+                        </div>
+                        <h3 className="mt-5 font-display font-bold text-xl text-secondary">{s.title}</h3>
+                        <p className="mt-2 text-sm text-muted-foreground flex-1">{s.description}</p>
+                        <Link
+                          to="/contact"
+                          className="mt-5 inline-flex items-center gap-1 text-primary font-semibold text-sm hover:gap-2 transition-all self-start"
+                        >
+                          Get a quote <ArrowRight className="h-4 w-4" />
+                        </Link>
+                      </div>
+                    </Reveal>
+                  );
+                })}
+          </div>
+        </section>
+      )}
+
       {/* Featured products */}
       <section className="container mx-auto px-6 py-20">
         <div className="flex items-end justify-between flex-wrap gap-4">
@@ -164,11 +224,15 @@ function HomePage() {
           </Link>
         </div>
         <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-5">
-          {featured.map((p, i) => (
-            <Reveal key={p.id} delay={i * 60}>
-              <ProductCard product={p} />
-            </Reveal>
-          ))}
+          {featuredLoading
+            ? Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="glass rounded-2xl aspect-[4/5] animate-pulse" />
+              ))
+            : featured.map((p, i) => (
+                <Reveal key={p.id} delay={i * 60}>
+                  <ProductCard product={p} />
+                </Reveal>
+              ))}
         </div>
       </section>
 
@@ -176,18 +240,14 @@ function HomePage() {
       <section className="container mx-auto px-6 py-20">
         <SectionHeading eyebrow="Loved by parents" title="What families say" align="center" />
         <div className="mt-12 grid md:grid-cols-3 gap-6">
-          {[
-            { name: "Sarah N.", role: "Parent, P5 & P3", quote: "The workbooks are so well organised. My children actually look forward to homework now." },
-            { name: "James O.", role: "Parent, P7 candidate", quote: "The PLE revision pack made a real difference. The mock exams were spot on." },
-            { name: "Aisha K.", role: "Parent, Top Class", quote: "Beautiful, age-appropriate materials. Delivery was fast and the quality is excellent." },
-          ].map((t, i) => (
-            <Reveal key={t.name} delay={i * 100}>
+          {(testimonials || []).map((t, i) => (
+            <Reveal key={t.id} delay={i * 100}>
               <div className="glass rounded-2xl p-6 h-full flex flex-col">
                 <div className="flex gap-0.5 text-primary">{Array.from({ length: 5 }).map((_, k) => <Star key={k} className="h-4 w-4 fill-current" />)}</div>
                 <p className="mt-4 text-foreground/80 italic">"{t.quote}"</p>
                 <div className="mt-6 pt-4 border-t">
                   <div className="font-semibold text-secondary">{t.name}</div>
-                  <div className="text-xs text-muted-foreground">{t.role}</div>
+                  {t.role && <div className="text-xs text-muted-foreground">{t.role}</div>}
                 </div>
               </div>
             </Reveal>
