@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Minus, Plus, Trash2, ShoppingBag, MessageCircle, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "@/hooks/use-cart";
-import { formatPrice, siteConfig } from "@/lib/site-config";
+import { formatPrice, siteConfig, parsePhoneList } from "@/lib/site-config";
 import { productImage } from "@/lib/image-url";
 import { useGetSiteSettingsQuery, useSubmitInquiryMutation } from "@/api/apiSlice";
 
@@ -29,7 +29,8 @@ function CartPage() {
   const [buyerName, setBuyerName] = useState("");
   const [buyerPhone, setBuyerPhone] = useState("");
 
-  const whatsappNumber = settings?.whatsappNumber || siteConfig.whatsappNumber;
+  const whatsappList = parsePhoneList(settings?.whatsappNumber);
+  const whatsappNumber = (whatsappList[0] || siteConfig.whatsappNumber).replace(/\s+/g, "");
 
   const buildWhatsAppLink = () => {
     const lines = detailed.map((d) => `• ${d.quantity} × ${d.product.name} (${formatPrice(d.lineTotal)})`).join("\n");

@@ -18,3 +18,26 @@ export const siteConfig = {
 
 export const formatPrice = (n: number) =>
   new Intl.NumberFormat("en-UG", { maximumFractionDigits: 0 }).format(n) + " " + siteConfig.currency;
+
+/**
+ * Site settings stores phone/whatsapp values as either a plain string (single
+ * number, legacy) or a JSON-encoded array of strings (multiple numbers).
+ * This helper normalises both shapes into a string[] so callers can render
+ * a list or pick the first entry without caring about the encoding.
+ */
+export function parsePhoneList(value: string | undefined | null): string[] {
+  if (value == null) return [];
+  const trimmed = String(value).trim();
+  if (trimmed === "") return [];
+  if (trimmed.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) {
+        return parsed.map((v) => String(v ?? "").trim()).filter((v) => v.length > 0);
+      }
+    } catch {
+      // fall through to single-value handling
+    }
+  }
+  return [trimmed];
+}

@@ -1,17 +1,18 @@
 import { Link } from "@tanstack/react-router";
 import { Facebook, Twitter, Instagram, Mail, MapPin, Phone } from "lucide-react";
 import logo from "@/assets/logo.png";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig, parsePhoneList } from "@/lib/site-config";
 import { useGetSiteSettingsQuery, useGetOtherServicesQuery } from "@/api/apiSlice";
 
 export function Footer() {
   const { data: settings } = useGetSiteSettingsQuery();
   const { data: services } = useGetOtherServicesQuery();
+  const phones = parsePhoneList(settings?.phoneDisplay);
+  const phoneList = phones.length ? phones : [siteConfig.phoneDisplay];
   const s = {
     name: settings?.siteName || siteConfig.name,
     shortName: settings?.shortName || siteConfig.shortName,
     tagline: settings?.tagline || siteConfig.tagline,
-    phoneDisplay: settings?.phoneDisplay || siteConfig.phoneDisplay,
     email: settings?.email || siteConfig.email,
     address: settings?.address || siteConfig.address,
     facebook: settings?.facebook || siteConfig.socials.facebook,
@@ -70,7 +71,12 @@ export function Footer() {
           <h3 className="font-semibold mb-4">Get in touch</h3>
           <ul className="space-y-3 text-sm opacity-80">
             <li className="flex items-start gap-2"><MapPin className="h-4 w-4 mt-0.5 shrink-0" /><span>{s.address}</span></li>
-            <li className="flex items-center gap-2"><Phone className="h-4 w-4" /><a href={`tel:${s.phoneDisplay}`}>{s.phoneDisplay}</a></li>
+            {phoneList.map((phone) => (
+              <li key={phone} className="flex items-center gap-2">
+                <Phone className="h-4 w-4" />
+                <a href={`tel:${phone.replace(/\s+/g, "")}`}>{phone}</a>
+              </li>
+            ))}
             <li className="flex items-center gap-2"><Mail className="h-4 w-4" /><a href={`mailto:${s.email}`}>{s.email}</a></li>
           </ul>
         </div>

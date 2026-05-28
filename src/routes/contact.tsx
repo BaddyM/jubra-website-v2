@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Mail, MapPin, Phone, MessageCircle, Send } from "lucide-react";
 import { useState } from "react";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig, parsePhoneList } from "@/lib/site-config";
 import { useGetSiteSettingsQuery, useSubmitInquiryMutation } from "@/api/apiSlice";
 import { Reveal } from "@/components/Reveal";
 import { toast } from "sonner";
@@ -23,8 +23,10 @@ function ContactPage() {
   const { data: settings } = useGetSiteSettingsQuery();
   const [submitInquiry, { isLoading: submitting }] = useSubmitInquiryMutation();
 
-  const whatsappNumber = settings?.whatsappNumber || siteConfig.whatsappNumber;
-  const phoneDisplay = settings?.phoneDisplay || siteConfig.phoneDisplay;
+  const whatsappList = parsePhoneList(settings?.whatsappNumber);
+  const whatsappNumbers = whatsappList.length ? whatsappList : [siteConfig.whatsappNumber];
+  const phoneList = parsePhoneList(settings?.phoneDisplay);
+  const phoneNumbers = phoneList.length ? phoneList : [siteConfig.phoneDisplay];
   const email = settings?.email || siteConfig.email;
   const address = settings?.address || siteConfig.address;
 
@@ -55,20 +57,26 @@ function ContactPage() {
       <div className="mt-12 grid lg:grid-cols-[1fr_1.2fr] gap-8 items-start">
         <Reveal>
           <div className="space-y-4">
-            <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer" className="glass rounded-2xl p-5 flex items-center gap-4 hover-lift block">
-              <div className="h-12 w-12 rounded-xl gradient-brand text-primary-foreground flex items-center justify-center"><MessageCircle className="h-5 w-5" /></div>
-              <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-primary">WhatsApp (fastest)</div>
-                <div className="font-semibold text-secondary">Chat with us</div>
-              </div>
-            </a>
-            <a href={`tel:${phoneDisplay}`} className="glass rounded-2xl p-5 flex items-center gap-4 hover-lift block">
-              <div className="h-12 w-12 rounded-xl bg-secondary text-secondary-foreground flex items-center justify-center"><Phone className="h-5 w-5" /></div>
-              <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-primary">Phone</div>
-                <div className="font-semibold text-secondary">{phoneDisplay}</div>
-              </div>
-            </a>
+            {whatsappNumbers.map((num, i) => (
+              <a key={num} href={`https://wa.me/${num.replace(/\s+/g, "")}`} target="_blank" rel="noreferrer" className="glass rounded-2xl p-5 flex items-center gap-4 hover-lift block">
+                <div className="h-12 w-12 rounded-xl gradient-brand text-primary-foreground flex items-center justify-center"><MessageCircle className="h-5 w-5" /></div>
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-primary">
+                    WhatsApp{i === 0 ? " (fastest)" : ""}
+                  </div>
+                  <div className="font-semibold text-secondary">{i === 0 ? "Chat with us" : num}</div>
+                </div>
+              </a>
+            ))}
+            {phoneNumbers.map((num) => (
+              <a key={num} href={`tel:${num.replace(/\s+/g, "")}`} className="glass rounded-2xl p-5 flex items-center gap-4 hover-lift block">
+                <div className="h-12 w-12 rounded-xl bg-secondary text-secondary-foreground flex items-center justify-center"><Phone className="h-5 w-5" /></div>
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-primary">Phone</div>
+                  <div className="font-semibold text-secondary">{num}</div>
+                </div>
+              </a>
+            ))}
             <a href={`mailto:${email}`} className="glass rounded-2xl p-5 flex items-center gap-4 hover-lift block">
               <div className="h-12 w-12 rounded-xl bg-accent text-accent-foreground flex items-center justify-center"><Mail className="h-5 w-5" /></div>
               <div>
